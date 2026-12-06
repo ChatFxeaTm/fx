@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="一套可交给任意 AI 的量化策略研究手册。包括六个角色、样本外回测、模拟盘审批和可复制启动提示词。">
+<meta name="theme-color" content="#112c27">
+<title>AI 量化研究手册</title>
+<style>
+:root{color-scheme:light;--paper:#f6f4ed;--ink:#172b26;--muted:#4e6059;--line:#d9ded4;--night:#112c27;--mint:#d3f0a8;--accent:#27624d}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c38229;outline-offset:4px}.wrap{max-width:1100px;width:calc(100% - 48px);margin-inline:auto}header{position:sticky;top:0;z-index:2;background:var(--night);border-bottom:1px solid #ffffff26;color:white}.nav{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:62px}.nav a{color:#e3eee7;text-decoration:none;white-space:nowrap;font-size:.88rem}.nav .brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:1rem}.mark{width:15px;height:15px;border:2px solid var(--mint);transform:rotate(45deg);display:inline-block}.nav nav{display:flex;gap:21px}.hero{background:var(--night);color:#fff;padding:clamp(42px,7vw,94px) 0 40px}.hero-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:48px;align-items:center}.eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.11em;color:var(--mint);margin:0 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.35rem,6vw,5.2rem);line-height:1.08;letter-spacing:-.075em}h1 span{display:block;color:var(--mint);margin-top:.16em}.lede{color:#d1dfd6;max-width:34em;margin:24px 0}.actions{display:flex;flex-wrap:wrap;gap:10px}.button{cursor:pointer;border:1px solid transparent;border-radius:8px;background:var(--mint);color:#132720;display:inline-block;font:inherit;font-weight:750;text-decoration:none;padding:9px 15px}.button:hover{background:#e6f8ce}.alt{background:transparent;border-color:#8aa598;color:#f0f8f2}.alt:hover{background:#294740}.board{margin:0;padding:20px 23px;border:1px solid #75998970;border-radius:15px;background:#1a3932;list-style:none}.board li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff1e}.board li:last-child{border:0}.board small{color:#c0d8cc;text-align:right}.board strong{color:var(--mint)}main{padding-bottom:40px}section{padding:44px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(1.6rem,4vw,2.45rem);letter-spacing:-.045em;line-height:1.2;margin-bottom:12px}h3{font-size:1.12rem;margin-bottom:6px}.intro{color:var(--muted);margin-bottom:19px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card,.panel{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:16px 19px;min-width:0}.card p+p,.panel p+p{margin-top:9px}.card p,.panel p,li{color:var(--muted)}.board li{color:white}.tag{font-size:.78rem;color:var(--accent);font-weight:750;letter-spacing:.06em}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:19px 0}.metric{background:#e7ebdf;border-radius:9px;padding:11px;min-width:0}.metric strong{display:block;font-size:1.35rem}.metric span{font-size:.86rem;color:var(--muted)}table{border-collapse:collapse;width:100%;font-size:.95rem;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--accent)}td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}details{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#fffdf7}summary{cursor:pointer;padding:8px 14px;font-weight:700}details>pre,details>p{margin:0;padding:12px 14px;border-top:1px solid var(--line)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font: .89rem/1.65 ui-monospace,Consolas,monospace}code{overflow-wrap:anywhere}#launch{margin-top:35px;padding:22px 23px;background:#e7ebdf;border:1px solid var(--line);border-radius:13px}#launch .button{background:var(--night);color:white}#launch .button:hover{background:#27624d}.prompt-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.prompt-top h2{margin:0}#prompt{background:#fffdf7;border-radius:9px;border:1px solid var(--line);padding:15px}#copy-status{min-height:1.5em;color:var(--accent);font-size:.9rem}ul{padding-left:1.3em;margin:0}.source{font-size:.9rem}.source a{display:block;width:fit-content;margin-top:4px}footer{padding:0 0 24px;color:var(--muted);font-size:.85rem}
+@media(max-width:800px){.hero-layout{grid-template-columns:1fr;gap:25px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:525px){.wrap{width:calc(100% - 28px)}.nav nav{gap:12px}.nav nav a:nth-child(2){display:none}.grid,.split{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:7px 5px}section{padding:30px 0}#launch{padding:14px}.board small{font-size:.82rem}h1{letter-spacing:-.055em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>量化研究手册</a><nav aria-label="章节"><a href="#roles">分工</a><a href="#validation">验收</a><a href="#launch">启动提示词</a></nav></div></header>
+<div class="hero" id="top"><div class="wrap hero-layout">
+<div><p class="eyebrow">个人量化研究流程</p><h1>AI 量化<span>研究手册</span></h1><p class="lede">把交易想法写成可检验的假设，做含成本的样本外回测，独立复核后才进入模拟盘。六个角色可以由一个 AI 依次执行，也可以分工协作。</p><div class="actions"><a class="button" href="#launch">复制启动提示词</a><a class="button alt" href="#schedule">查看时间表</a></div></div>
+<ol class="board" aria-label="研究流程"><li><strong>设定研究授权</strong><small>市场、预算、限制</small></li><li><strong>提出假设</strong><small>每轮最多 10 张卡</small></li><li><strong>实现与独立回测</strong><small>记录成本和全部试验</small></li><li><strong>审查和风控</strong><small>双重否决</small></li><li><strong>模拟盘与人工审批</strong><small>满 30 天后复审</small></li></ol>
+</div></div>
+<main class="wrap">
+<section id="roles"><h2>六个角色，一份台账</h2><p class="intro">每阶段指定一名负责人。操作者给目标、读简报并作审批决定。单 AI 模式下按角色顺序执行，并如实标记复核是否来自独立操作者。</p>
+<div class="grid">
+<article class="card"><span class="tag">CHIEF OF STAFF</span><h3>参谋长</h3><p>读授权和台账，去重、排期、交接、核对证据，给出最终 PASS、KILL 或 BLOCKED。负责汇报，无下单权限。</p></article>
+<article class="card"><span class="tag">SCOUT</span><h3>侦察员</h3><p>从公开研究、行情、公告或财报寻找线索。写出经济机制、反例和可验证数据，每轮最多给出 10 个候选。</p></article>
+<article class="card"><span class="tag">ANALYST</span><h3>分析员</h3><p>核对数据许可、质量、时点与可得性。去重并整理成假设卡，写清信号、持有期、基准和证伪条件。</p></article>
+<article class="card"><span class="tag">QUANT</span><h3>量化员</h3><p>把假设卡转成可复现策略。统一信号、仓位和成本接口，冻结参数和数据版本，交出代码与复现命令。</p></article>
+<article class="card"><span class="tag">SKEPTIC</span><h3>怀疑官</h3><p>复跑回测，核对泄漏、成本和多重检验。报告过关与失败证据。证据不足时暂停，正式测试未过则否决。</p></article>
+<article class="card"><span class="tag">RISK</span><h3>风控官</h3><p>检查市场状态、敞口和亏损限额。为过关候选制定模拟仓位与停机规则，对风控超限保留否决权。</p></article>
+</div></section>
+<section id="records"><h2>授权、假设卡与交接</h2><div class="split">
+<div class="panel"><h3>开工授权</h3><p><code>mandate.json</code> 写明市场、周期、模拟资金、回撤上限、杠杆上限、允许的数据源和输出范围。工具按能力选用，可从公开资料检索、历史数据和代码运行起步。</p><details><summary>查看授权示例</summary><pre>{
+  "goal": "验证有经济逻辑的策略假设",
+  "markets": ["由操作者指定"],
+  "paper_capital": 10000,
+  "max_drawdown": 0.10,
+  "max_leverage": 1,
+  "mode": "paper_only",
+  "schedule_timezone": "Asia/Shanghai"
+}</pre></details></div>
+<div class="panel"><h3>共用台账</h3><p><code>ledger.json</code> 用唯一 ID 记录负责人、状态、参数试验、数据版本、代码版本、证据和下一个动作。写入串行化或使用事务；重跑复用任务 ID。</p><details><summary>查看假设卡示例</summary><pre>{
+  "id": "H-0413",
+  "owner": "analyst",
+  "status": "candidate",
+  "idea": "时间序列动量的样本外复验",
+  "market": "由授权指定",
+  "why": "检验价格变化是否存在可持续性",
+  "signal_horizon_baseline": "待登记",
+  "falsification": "含成本后未达到预设门槛",
+  "evidence": [],
+  "data_version": null
+}</pre></details></div></div></section>
+<section id="validation"><h2>样本外回测怎么验收</h2><p class="intro">以下是原方案的起始门槛。开跑前登记适用范围、计算频率和判定口径。授权文件若规定更严的回撤上限，按更严值执行。</p>
+<div class="metrics" aria-label="参考验收门槛">
+<div class="metric"><strong>≥ 1.0</strong><span>样本外年化 Sharpe</span></div>
+<div class="metric"><strong>≥ 0.95</strong><span>缩减夏普比率 DSR</span></div>
+<div class="metric"><strong>≥ 3.0</strong><span>净收益 t 统计量</span></div>
+<div class="metric"><strong>≤ 20%</strong><span>最大权益回撤</span></div>
+<div class="metric"><strong>≥ 100 笔</strong><span>闭合交易</span></div>
+</div>
+<div class="split">
+<div class="panel"><h3>实现时固定口径</h3><p>采用统一的 <code>signal(bars)</code>、<code>size(signal, risk)</code> 和 <code>COSTS</code> 接口。每策略最多 3 个可调参数，全部试验入账。信号只读当时可取得的数据和已收线 K 线。时间戳统一用 UTC，股票池按时点重建。</p><p>从第一轮起计入手续费、点差、滑点及适用的隔夜费或资金费率。用可成交的报价和时刻撮合，保留基础与劣化成本场景。</p></div>
+<div class="panel"><h3>独立复跑再裁决</h3><p>以至少 5 年且覆盖主要行情状态为目标。按时间顺序做 70/30 滚动前向，用前段拟合、后段盲测。样本外片段去重，跨边界持仓和标签按时序隔离，测试窗禁止调参。再检查成本、参数附近和分时段结果。</p><p>DSR 将真实试验规模、试验相关性与收益分布纳入选优校正。收益有自相关时，用稳健方法估计净收益 t 统计量。成交数是样本底线，另查有效样本量与收益是否集中。</p></div>
+</div></section>
+<section id="risk"><h2>风控、模拟盘与审批</h2><div class="split">
+<div class="panel"><h3>模拟账户独立运行</h3><p>独立模拟账户或测试网，先跑满 30 天，并检查交易数和行情覆盖是否足够。记录信号价、成交价、滑点、拒单、持仓与累计净盈亏。用可比窗口评估：回撤明显加深或 Sharpe 低于回测的一半时，退回复审。模拟样本过少时延长观察。</p></div>
+<div class="panel"><h3>硬限制先于执行</h3><p><code>risk.yaml</code> 明确单仓与总敞口、日损、最大回撤、停机和恢复条件。触及限额、行情失真或状态不明时禁开新仓、告警，并按预设规则处置已有敞口。先查订单状态，再决定是否重试，避免重复提交。</p><p>密钥只进凭据库，自动化仅获得所需的模拟权限。每笔真单、修改风控、资金操作或新增账户都须人工单独批准。审批应可追溯。</p></div>
+</div></section>
+<section id="schedule"><h2>一轮研究的时间表</h2><p class="intro">下表为示例。研究任务可设北京时间，模拟执行按标的交易时区和时段换算。上游产物未验收时，下游停在待办并记录阻碍。</p><table aria-label="示例研究时间表">
+<thead><tr><th scope="col">时间</th><th scope="col">负责人</th><th scope="col">验收产物</th></tr></thead>
+<tbody><tr><td>22:00</td><td>参谋长</td><td>读取授权和台账，写计划与验收标准。</td></tr>
+<tr><td>22:10</td><td>侦察员、分析员</td><td>核对资料，提交最多 10 张假设卡。</td></tr>
+<tr><td>00:30</td><td>量化员</td><td>交含成本的策略文件和复现命令。</td></tr>
+<tr><td>02:00</td><td>怀疑官</td><td>样本外复跑、压力测试和裁决。</td></tr>
+<tr><td>05:30</td><td>风控官</td><td>确认限额、模拟仓位和停机规则。</td></tr>
+<tr><td>06:30</td><td>参谋长</td><td>写简报，附证据和需审批事项。</td></tr>
+<tr><td>07:00</td><td>操作者</td><td>阅读简报，批准、退回或拒绝。</td></tr>
+<tr><td>09:35</td><td>模拟执行</td><td>示例市场当地时间，执行已签核的模拟方案并记录成交。</td></tr></tbody>
+</table><details><summary>查看简报模板</summary><pre>日期｜市场｜批次 ID｜数据与代码版本
+提案数｜实测数｜PASS / KILL / BLOCKED 数量
+入选候选｜样本外全部指标｜成本压力结果｜证据位置
+淘汰或阻塞｜失败关卡｜下一动作与负责人
+待审批事项｜模拟账户｜风险限额｜审批记录</pre></details></section>
+<section id="launch"><div class="prompt-top"><h2>通用 AI 启动提示词</h2><button type="button" class="button" id="copy" hidden>复制完整提示词</button></div>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<pre id="prompt">请按下面的流程协助我做量化策略研究。目标是交付可复现的样本外证据、淘汰理由和模拟验收计划。
+
+先看我提供的市场、周期、数据、模拟资金、风险上限与可用工具；已给的信息直接使用。能安全推进的工作请先完成。缺数据、代码运行工具或调度能力时，明确缺项与最小补充材料。优先使用可获得的公开资料，不虚构任务进度、运行结果或定时任务。
+
+按六个角色完成一轮。使用单个 AI 时按顺序切换角色；实际没有独立复核时，请如实标注。
+1. 参谋长：建立 mandate.json 和 ledger.json，指定研究目标、每阶段负责人、期限与验收规则。每轮最多 10 个假设，去重并为每个假设登记试验。
+2. 侦察员：给出来源、经济机制、失效场景、可验证的数据。
+3. 分析员：把线索写成假设卡。包括唯一 ID、市场、方向、信号时点、持有期、基准、证伪条件、数据出处与版本。
+4. 量化员：用已收线与当时可取得的数据，写可复现策略和执行命令。策略至多 3 个可调参数，记录全部尝试。计入手续费、点差、滑点和适用的持仓成本。
+5. 怀疑官：以 5 年以上、多个行情状态为目标，按时间做 70/30 滚动前向。冻结测试窗、去重样本外数据、检查前视与幸存偏差，压力测试成本和参数。初筛门槛设为样本外年化 Sharpe ≥ 1.0、DSR ≥ 0.95、扣成本后 t ≥ 3.0、最大权益回撤 ≤ 20%（授权更严时从严）、闭合交易 ≥ 100 笔。开测前固化口径并报告窗口与全部指标。PASS 需完整证据，失败记 KILL，数据或权限不足记 BLOCKED。未经独立复核的结果标记待复核。
+6. 风控官：只为过审候选拟定模拟方案。写清仓位、敞口、日损、停机、重试及恢复。模拟至少 30 天，按成交样本量和可比窗口复审。实盘逐单、改风控、挪资金和新增账户均需我另外审批；当前授权只做研究与模拟准备。密钥留在凭据库，自动化无提现权限。
+
+记录每一批的数据版本、代码版本、试验次数、复现命令、证据位置及负责人。最后用中文交付简报：完成了什么、每个候选的指标和裁决、具体阻碍、下一动作与待我决定的事项。能排程时请先核实研究时区与标的交易时间。</pre>
+</section>
+<section class="source"><h2>编制说明</h2><p>根据提供的研究图稿整理。风控专章依据总览、模拟盘和时间表补写。数值为初筛参考，研究结果与审批以实际样本和操作者授权为准。</p><a href="https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf">Bailey 与 López de Prado · The Deflated Sharpe Ratio</a><a href="https://www.nber.org/papers/w20592">Harvey、Liu 与 Zhu · … and the Cross-Section of Expected Returns</a></section>
+</main>
+<footer class="wrap">AI 量化研究手册 · 研究、复核与模拟验收</footer>
+<script>
+const copy = document.getElementById('copy');
+const prompt = document.getElementById('prompt');
+const status = document.getElementById('copy-status');
+copy.hidden = false;
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(prompt.textContent.trim());
+    status.textContent = '已复制，可以粘贴到你的 AI 对话。';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = '已选中完整提示词，请使用系统菜单复制。';
+  }
+});
+</script>
+</body>
+</html>
