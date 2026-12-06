@@ -64,19 +64,26 @@
 <div class="panel"><h3>实现时固定口径</h3><p>采用统一的 <code>signal(bars)</code>、<code>size(signal, risk)</code> 和 <code>COSTS</code> 接口。每策略最多 3 个可调参数，全部试验入账。信号只读当时可取得的数据和已收线 K 线。时间戳统一用 UTC，股票池按时点重建。</p><p>从第一轮起计入手续费、点差、滑点及适用的隔夜费或资金费率。用可成交的报价和时刻撮合，保留基础与劣化成本场景。</p></div>
 <div class="panel"><h3>独立复跑再裁决</h3><p>以至少 5 年且覆盖主要行情状态为目标。按时间顺序做 70/30 滚动前向，用前段拟合、后段盲测。样本外片段去重，跨边界持仓和标签按时序隔离，测试窗禁止调参。再检查成本、参数附近和分时段结果。</p><p>DSR 将真实试验规模、试验相关性与收益分布纳入选优校正。收益有自相关时，用稳健方法估计净收益 t 统计量。成交数是样本底线，另查有效样本量与收益是否集中。</p></div>
 </div></section>
-<section id="risk"><h2>风控官与仓位限制</h2><p class="intro">对应原稿第 7 页。以下依据原帖总览、模拟盘和时间表补编。配置里未填的限额须由操作者确认。</p><div class="split">
-<div class="panel"><h3>先判断状态，再核算模拟仓位</h3><p>只接收已通过复核的候选。核对波动、点差、报价时效和交易时段，再结合账户权益、硬止损距离、合约价值与现有敞口计算仓位。按最小手数和步长向下取整，低于最小可交易量时跳过。</p><p>把单笔风险、同向和相关品种敞口、日损与组合回撤分别写入配置，由风控官签核通过或否决。缺额度、晚到的数据或未确认的持仓状态都要写进台账。</p></div>
-<div class="panel"><h3>硬限制先于执行</h3><p><code>risk.yaml</code> 明确单仓与总敞口、日损、最大回撤、停机和恢复条件。触及限额、行情失真或状态不明时禁开新仓、告警，并按预设规则处置已有敞口。先查订单状态，再决定是否重试，避免重复提交。</p><p>密钥只进凭据库，自动化仅获得所需的模拟权限。每笔真单、修改风控、资金操作或新增账户都须人工单独批准。审批应可追溯。</p></div>
-</div><details><summary>查看 risk.yaml 配置模板</summary><pre>mode: paper_only
-account_currency: null
-risk_per_trade_pct_equity: null
-max_symbol_exposure_pct_equity: null
-max_total_exposure_pct_equity: null
-daily_loss_limit_pct_equity: null
-max_drawdown_pct_equity: null
-max_spread_price_by_symbol: {}
-max_quote_age_seconds: null
-resume_requires_operator: true</pre></details></section>
+<section id="risk"><h2>风控官与仓位限制</h2><p class="intro">依据 Roan 英文原稿第 7 页。以下数字为原稿的研究示例，实际模拟先由操作者签核。波动率、亏损和仓位限额写进可执行规则。</p><div class="split">
+<div class="panel"><h3>按波动率定仓</h3><p>原稿用过去 20 个交易日的已实现波动率决定仓位权重。把波动率统一到年化口径，按「10% 年化目标 ÷ 20 日已实现年化波动率」计算权重，再受单仓权重上限约束。波动率缺失或为零时暂停定仓。</p><p>在得到目标权重后，再检查合约价值、止损距离、账户权益和组合敞口。手数按合约步长向下取整，低于最小交易量则跳过。多策略合并时，另核算组合风险。</p></div>
+<div class="panel"><h3>三项硬限制</h3><p><strong>单笔风险 1%</strong>，以资金为分母，限制单笔止损风险。<strong>当日亏损达 3%</strong>，撤掉入场指令、平掉模拟敞口，当天停止。<strong>最大回撤达 10%</strong>，所有策略停机，等人工复核并重启。</p><p>启动前写清日亏基准、账户时区、组合高水位与处置顺序。触线后记录提交、拒绝和未平的订单，核对后再重试。</p></div>
+</div>
+<details open><summary>四种市场状态与仓位系数</summary><div class="panel"><table aria-label="原稿示例仓位系数"><thead><tr><th scope="col">状态</th><th scope="col">系数</th></tr></thead><tbody><tr><td>平静 CALM</td><td>1.0</td></tr><tr><td>震荡 RANGING</td><td>0.7</td></tr><tr><td>紧张 NERVOUS</td><td>0.4</td></tr><tr><td>急跌 FREE FALL</td><td>0，禁止新开仓</td></tr></tbody></table><p>用波动率和趋势给当日市场定性。开单前核对风控官是否已签核当前状态，再用相应系数缩放仓位。原稿未给分类阈值，复测前需登记。</p></div></details>
+<details><summary>查看 risk.yaml 示例</summary><pre>mode: paper_only
+risk:
+  per_trade: 0.01
+  daily_stop: 0.03
+  max_drawdown: 0.10
+  target_annual_vol: 0.10
+  realized_vol_window_trading_days: 20
+  max_position_weight: null
+  regimes:
+    CALM: 1.0
+    RANGING: 0.7
+    NERVOUS: 0.4
+    FREE_FALL: 0.0
+  resume_requires_operator: true</pre></details>
+<p class="intro">凭据只存凭据库。执行凭据权限限于所需动作，提现关闭，服务支持时设置 IP 白名单。角色共用机器时，需要靠账户权限或隔离环境控制访问。修改规则、接入账户、挪资金或发出真单，都须人工单独批准。</p></section>
 <section id="paper"><h2>模拟盘与人工审批</h2><div class="split">
 <div class="panel"><h3>模拟至少 30 天</h3><p>使用目标市场的独立模拟账户或测试网。固定版本，记录信号价、成交价、滑点、拒单、持仓和累计净盈亏，并与同口径的回测区间比对。回撤明显加深或 Sharpe 低于回测的一半时退回复审。成交太少时延长观察。</p></div>
 <div class="panel"><h3>审批卡写清动作与影响</h3><p>审批卡列出策略版本、账户环境、品种、方向、数量、执行限制和过期时间。发送真单、改风控文件、转移资金或接入新账户都要人确认，即使其他自动化规则允许也先等批准。停止后核对已提交和已成交状态，按预设规则处置。</p></div>
@@ -108,7 +115,7 @@ resume_requires_operator: true</pre></details></section>
 3. 分析员：把线索写成假设卡。包括唯一 ID、市场、方向、信号时点、持有期、基准、证伪条件、数据出处与版本。
 4. 量化员：用已收线与当时可取得的数据，写可复现策略和执行命令。策略至多 3 个可调参数，记录全部尝试。计入手续费、点差、滑点和适用的持仓成本。
 5. 怀疑官：以 5 年以上、多个行情状态为目标，按时间做 70/30 滚动前向。冻结测试窗、去重样本外数据、检查前视与幸存偏差，压力测试成本和参数。初筛门槛设为样本外年化 Sharpe ≥ 1.0、DSR ≥ 0.95、扣成本后 t ≥ 3.0、最大权益回撤 ≤ 20%（授权更严时从严）、闭合交易 ≥ 100 笔。开测前固化口径并报告窗口与全部指标。PASS 需完整证据，失败记 KILL，数据或权限不足记 BLOCKED。未经独立复核的结果标记待复核。
-6. 风控官：只为过审候选拟定模拟方案。结合合约价值、止损距离和账户权益计算模拟仓位，按步长向下取整。用 risk.yaml 写清仓位、敞口、日损、最大回撤、报价时效、停机、重试及恢复。限额缺项或订单状态不明时暂停。模拟至少 30 天，按成交样本量和可比窗口复审。实盘逐单、改风控、挪资金和新增账户均需我另外审批；当前授权只做研究与模拟准备。密钥留在凭据库，自动化无提现权限。
+6. 风控官：只为过审候选拟定模拟方案。按 20 个交易日的已实现年化波动率定仓，原稿示例目标为年化 10%，并设仓位上限。用趋势和波动标记四种行情，原稿依次采用平静 1.0、震荡 0.7、紧张 0.4、急跌 0 的仓位系数。将原稿示例单笔风险 1%、日亏 3% 清仓停做、组合回撤 10% 人工复核重启写入 risk.yaml 供签核，同时明确基准、敞口、报价时效、停机、重试和恢复。限额缺项或订单状态不明时暂停。模拟至少 30 天，按成交样本量和可比窗口复审。实盘逐单、改风控、挪资金和新增账户均需我另外审批；当前授权只做研究与模拟准备。密钥留在凭据库，自动化无提现权限。
 
 记录每一批的数据版本、代码版本、试验次数、复现命令、证据位置及负责人。最后用中文交付简报：完成了什么、每个候选的指标和裁决、具体阻碍、下一动作与待我决定的事项。能排程时请先核实研究时区与标的交易时间。</pre>
 </section>
@@ -118,10 +125,10 @@ resume_requires_operator: true</pre></details></section>
 <details><summary>分析员</summary><pre>核对数据时点、覆盖、许可和可复现性。把候选写成假设卡，含 ID、信号、方向、持有期、基准、证伪条件、数据版本和引用。重复想法指回旧 ID。</pre></details>
 <details><summary>量化员</summary><pre>把假设卡写成可复现的含成本策略，提供信号、仓位、成本接口和一条复测命令。只读取当时可获得的输入；最多三个自由参数，登记所有试验；冻结测试窗，交怀疑官。</pre></details>
 <details><summary>怀疑官</summary><pre>按验收节独立复跑，先查前视与幸存偏差，再检查成本和参数敏感性。报告样本外 Sharpe、DSR、净收益 t 统计量、权益回撤和闭合交易数。未过关记 KILL，缺证据记 BLOCKED，并列出具体关卡。</pre></details>
-<details><summary>风控官</summary><pre>只评估已过审候选。依据已批准的 risk.yaml 核算模拟仓位，核对波动、报价时效、敞口、日损与回撤。逐项记录风险检查、通过或否决、停机与恢复动作。缺少限额、价格异常或状态不明时暂停，给操作者列出要确认的事项。</pre></details>
+<details><summary>风控官</summary><pre>只评估已过审候选。依据已批准的 risk.yaml 核算模拟仓位。用已实现波动率定目标权重，用已签核的四档行情状态缩放仓位；逐项核对报价时效、敞口、单笔风险、日损、回撤和触线动作。逐项记录风险检查、通过或否决、停机与恢复动作。缺少限额、价格异常或状态不明时暂停，给操作者列出要确认的事项。</pre></details>
 <details><summary>模拟执行</summary><pre>在目标市场开市且方案已签核时执行模拟流程。逐笔记录成交、相对回测的滑点、拒单和累计净收益。异常先查订单状态，避免重复提交。到 30 天且样本足够时，用相同口径与回测比较并提交复审。</pre></details>
 </section>
-<section class="source"><h2>编制说明</h2><p>已核对 X 原帖全部 9 张附件。图稿页码为 1、2、3、4、4、5、6、8、9。第 7 页「风控官」依据其余页面的流程信息补编。正文、角色提示词和配置模板可用于任意 AI。</p><a href="https://x.com/waveking1314/status/2129232045553660084">断浪 WaveKing · X 原帖</a><a href="https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf">Bailey 与 López de Prado · The Deflated Sharpe Ratio</a><a href="https://www.nber.org/papers/w20592">Harvey、Liu 与 Zhu · … and the Cross-Section of Expected Returns</a></section>
+<section class="source"><h2>编制说明</h2><p>已核对 Roan 的英文原帖 9 张图，页码 1 到 9 齐全。此前参照的中文转帖重复第 4 页、缺第 7 页。本页已按英文原稿补齐风控官一章。正文、角色提示词和配置模板可用于任意 AI。</p><a href="https://x.com/RohOnChain/status/2129215678280593735">Roan · 英文原帖</a><a href="https://x.com/waveking1314/status/2129232045553660084">断浪 WaveKing · 中文转帖</a><a href="https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf">Bailey 与 López de Prado · The Deflated Sharpe Ratio</a><a href="https://www.nber.org/papers/w20592">Harvey、Liu 与 Zhu · … and the Cross-Section of Expected Returns</a></section>
 </main>
 <footer class="wrap">AI 量化研究手册 · 研究、复核与模拟验收</footer>
 <script>
