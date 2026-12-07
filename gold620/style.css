@@ -62,21 +62,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .hero-plot-title { color: #f9ebd8; font-size: clamp(1rem,1.6vw,1.3rem); font-weight: 620; line-height: 1.25; }
 .hero-methods { grid-column: 1/-1; color: var(--quiet); margin-top: 4px; font-size: .8rem; }
 .hero-plot { display: block; width: calc(100% - 28px); margin: 0 auto; border-block: 1px solid #55422d; color: #cfaf83; }
-.hero-market { transform-origin: center; transform-box: view-box; transition: transform .32s; }
-.hero-plot-frame.short .hero-market { transform: scaleY(-1); }
-.hero-step { transition: transform .32s; }
-.hero-plot-frame.short .hero-step { transform: translateY(var(--mirror)); }
-.hero-step circle { fill: #21180f; stroke: #f5d09b; stroke-width: 1.4; }
-.hero-step text { fill: #f9e3bd; text-anchor: middle; font-size: 13px; font-weight: 700; }
-.hero-plot-frame { --with-trend: #d5aa73; --pullback: #807464; }
-.hero-market .candle-up { fill: var(--with-trend); stroke: var(--with-trend); }
-.hero-market .candle-down { fill: var(--pullback); stroke: var(--pullback); }
-.hero-market .candle-up path,.hero-market .candle-down path { stroke-width: 1; }
-.hero-layer-path,.hero-trend,.hero-levels { fill: none; }
-.hero-trend { stroke: #f3c898; stroke-opacity: .64; stroke-width: 1.35; }
-.hero-layer-path { stroke: #ffe0a4; stroke-width: 1.4; stroke-dasharray: 5 4; animation: reveal-levels 1s ease-out both; }
-.hero-levels { stroke: #c5a276; stroke-opacity: .43; stroke-width: 1; stroke-dasharray: 2 5; }
-@keyframes reveal-levels { from { opacity: .3; } to { opacity: 1; } }
 .hero-plot-key { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; padding: 12px 15px; gap: 7px; }
 .hero-plot-key li { display: flex; gap: 6px; align-items: center; justify-content: center; min-width: 0; color: #f2dcc0; font-size: .75rem; line-height: 1.28; }
 .hero-key-n { display: grid; place-items: center; width: 19px; height: 19px; flex: 0 0 19px; border: 1px solid #96754d; border-radius: 50%; color: #f6d5a7; }
@@ -216,4 +201,83 @@ footer { border-top: 1px solid var(--line); padding: 36px 0 42px; background: #0
   .hero-layout { display: block; padding: 20px 0; min-height: 0; }
   .lede,.card p,.risk-diagram p,.detail-copy p,.specs dd { color: #222; }
   .section { padding: 22px 0; }
+}
+
+/* The chart uses price and order layers from a local simulation. */
+.replay-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 14px; padding: 7px 8px; border: 1px solid #514130; border-bottom: 0; background: #171613; border-radius: 8px 8px 0 0; }
+.replay-mode { display: inline-flex; align-items: center; gap: 7px; color: #edcba1; font-size: .67rem; font-weight: 650; letter-spacing: .08em; line-height: 1.25; }
+.replay-mode::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #c5a06f; }
+[data-replay-state=running] .replay-mode::before { box-shadow: 0 0 9px #e7b776; }
+.replay-actions { display: flex; gap: 4px; }
+.replay-actions button { cursor: pointer; border: 1px solid transparent; background: transparent; border-radius: 5px; padding: 3px 7px; color: #d4c6b4; font-size: .72rem; line-height: 1.25; white-space: nowrap; }
+.replay-actions button:hover { background: #302519; color: #f3d9b2; border-color: #58432c; }
+.hero-plot { border: 1px solid #514130; background: #111310; }
+.replay-axis path { stroke: #ab916c; stroke-opacity: .19; }
+.replay-axis text { font-size: 11px; fill: #cbbca8; font-variant-numeric: tabular-nums; }
+.replay-up { --quote: #81c9aa; }
+.replay-down { --quote: #de8f81; }
+.replay-candle { fill: var(--quote); stroke: var(--quote); }
+.replay-candle path { stroke-width: 1.15; }
+.replay-current rect { stroke: #f4e8ce; stroke-width: .7; }
+.replay-ema { fill: none; stroke: #e8b77b; stroke-opacity: .78; stroke-width: 1.3; }
+.replay-pending { fill: none; stroke: #cfaf83; stroke-opacity: .75; stroke-width: 1; stroke-dasharray: 4 4; }
+.replay-hit path { stroke: #e1b57f; stroke-opacity: .48; stroke-dasharray: 3 4; }
+.replay-hit .replay-stem { stroke-opacity: .95; stroke-dasharray: none; }
+.replay-mark { fill: #262014; stroke: #f7c989; stroke-width: 1.2; }
+.replay-fill { fill: #f4d39e; }
+.replay-hit text { fill: #ffe8bf; font-size: 10.5px; text-anchor: middle; font-weight: 700; }
+.replay-price path { stroke: var(--quote); stroke-opacity: .82; stroke-dasharray: 3 3; }
+.replay-price rect { fill: var(--quote); }
+.replay-price text { fill: #131614; text-anchor: middle; font-weight: 720; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.hero-plot-key li { color: #b7aa99; transition: color .2s; }
+.hero-plot-key li .hero-key-n { border-color: #5b4c3b; color: #b7aa99; }
+.hero-plot-key .is-hit { color: #ffe8bd; }
+.hero-plot-key .is-hit .hero-key-n { border-color: #dbab6e; color: #ffdc9b; background: #3a2717; }
+#panel { background: radial-gradient(ellipse at 77% 48%,#251b13 0,transparent 52%), #111110; }
+#panel .section-head { max-width: 760px; }
+.panel-layout { grid-template-columns: minmax(0,.63fr) minmax(0,1.37fr); gap: clamp(26px,5vw,74px); }
+.panel-copy { display: grid; gap: 5px; border-left: 0; padding-left: 0; }
+.panel-note { padding: 15px 0 14px 14px; border-top: 1px solid #45372a; border-left: 1px solid #825f3c; }
+.panel-note h3 { margin-bottom: 6px; color: #f2d9b7; font-size: .98rem; }
+.panel-figure { max-width: none; min-width: 0; }
+.terminal { border-color: #70563c; background: linear-gradient(135deg,#1d1915,#141311 72%); }
+.terminal-head { padding: 12px 16px; }
+.demo-brand { display: grid; align-content: center; gap: 1px; }
+.demo-eyebrow { color: #d9b283; font-size: .65rem; font-weight: 650; letter-spacing: .13em; }
+.terminal-body { gap: 10px; padding: 12px; }
+.demo-controls { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 7px; }
+.demo-tabs button { padding: 5px 11px; }
+.demo-samples { color: #d2b48b; font-size: .73rem; }
+.demo-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.demo-metric { min-width: 0; display: grid; align-content: space-between; gap: 5px; padding: 10px; background: #1c1915; border: 1px solid #443627; border-radius: 8px; }
+.demo-metric>span:first-child { color: #c8b9a6; font-size: .72rem; line-height: 1.3; }
+.demo-metric .demo-value { color: #f2e4d2; font-weight: 650; font-size: clamp(.90rem,1.85vw,1.42rem); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.demo-equity { border-color: #9a754c; background: linear-gradient(140deg,#392a1a,#231a13); }
+.demo-loss .demo-value { color: #eeaa9c; }
+.demo-status { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; padding: 8px 10px; border: 1px solid #395347; border-radius: 7px; background: #19241e; color: #bfe0cf; font-size: .77rem; }
+.demo-status .demo-value { margin-left: auto; text-align: right; font-weight: 620; }
+.demo-status-mark { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+[data-state=risk] .demo-status { color: #ffc2b1; border-color: #704238; background: #321d17; }
+[data-state=pair] .demo-status { color: #ffe0a8; border-color: #6b5532; background: #2a2216; }
+.demo-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; align-items: stretch; }
+.demo-fields .panel-block { padding: 10px; }
+.demo-fields h3 { margin-bottom: 5px; }
+.demo-fields .panel-field { border-top: 1px solid #3b3025; padding: 4px 0; line-height: 1.4; }
+.demo-fields .demo-value { text-align: right; font-variant-numeric: tabular-nums; }
+.demo-command-title { font-size: .71rem; color: #d7b488; margin-bottom: 5px; }
+.demo-command .panel-actions { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.demo-command .panel-actions span { background: #1c1813; line-height: 1.35; }
+@media(max-width:760px) {
+  .panel-layout { grid-template-columns: 1fr; }
+  .panel-copy { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+  .panel-note { padding-left: 9px; }
+}
+@media(max-width:460px) {
+  .replay-toolbar { margin-inline: 8px; padding: 5px 6px; }
+  .demo-command .panel-actions { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .panel-copy { grid-template-columns: 1fr; gap: 3px; }
+  .panel-note { padding-block: 8px; }
+  .demo-fields { grid-template-columns: 1fr; }
+  .terminal-body { padding: 9px; gap: 7px; }
+  .demo-metric { padding: 7px 5px; }
 }
